@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Shrinath Shetty — Digital Card</title>
+  <meta name="theme-color" content="#2e7d32" />
+
+  <!-- PWA manifest inline -->
+  <link rel="manifest" href="data:application/manifest+json,{&quot;name&quot;:&quot;Shrinath Shetty — Contact&quot;,&quot;short_name&quot;:&quot;ShrinathCard&quot;,&quot;start_url&quot;:&quot;.&quot;,&quot;display&quot;:&quot;standalone&quot;,&quot;background_color&quot;:&quot;#ffffff&quot;,&quot;theme_color&quot;:&quot;#2e7d32&quot;}">
+
+  <style>
+    body{font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial;margin:0;background:#f5f5f5;color:#111}
+    .card{max-width:800px;margin:20px auto;padding:20px;background:#fff;border-radius:16px;box-shadow:0 6px 30px rgba(0,0,0,.1)}
+    .hero{text-align:center}
+    .hero h1{margin:10px 0 0;font-size:24px}
+    .hero h2{margin:4px 0;color:#555;font-size:16px;font-weight:400}
+    .actions{margin-top:16px;display:flex;justify-content:center;flex-wrap:wrap;gap:10px}
+    .btn{padding:10px 14px;border-radius:10px;text-decoration:none;display:inline-block}
+    .btn.primary{background:#2e7d32;color:#fff}
+    .btn.secondary{background:#e0e0e0;color:#111}
+    .info{margin-top:20px;font-size:15px;line-height:1.6}
+    .info a{color:#2e7d32;text-decoration:none}
+    .hint{margin-top:14px;font-size:13px;color:#777;text-align:center}
+    .qrcode{text-align:center;margin-top:20px}
+    .qrcode img{width:150px;height:150px}
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="hero">
+      <img src="https://via.placeholder.com/100" alt="Profile" style="width:100px;height:100px;border-radius:50%;object-fit:cover">
+      <h1>Shrinath Shetty</h1>
+      <h2>Chief Manager – Operations</h2>
+      <div class="actions">
+        <a class="btn primary" href="tel:+918424012922">Call</a>
+        <a class="btn secondary" href="mailto:shrinath.shetty@buildint.co">Email</a>
+        <a class="btn secondary" href="https://www.buildint.co" target="_blank">Website</a>
+        <a class="btn primary" href="card.vcf" download>Save Contact</a>
+        <button id="installBtn" class="btn primary" style="display:none">Install</button>
+      </div>
+    </div>
+
+    <div class="info">
+      <p><strong>Phone:</strong> <a href="tel:+918424012922">+91-8424012922</a>, <a href="tel:+91738822376">+91-738822376</a></p>
+      <p><strong>Email:</strong> <a href="mailto:shrinath.shetty@buildint.co">shrinath.shetty@buildint.co</a></p>
+      <p><strong>Website:</strong> <a href="https://www.buildint.co" target="_blank">www.buildint.co</a></p>
+      <p><strong>Locations:</strong> Mumbai, Pune, Goa, Gurgaon, Ahmedabad, Hyderabad, Bangalore, Hong Kong, Singapore</p>
+    </div>
+
+    <!-- QR Code Section -->
+    <div class="qrcode">
+      <p>Scan my QR code:</p>
+      <img src="qrcode.png" alt="QR Code">
+    </div>
+
+    <div class="hint" id="iosHint" style="display:none">
+      On iPhone: tap Share → “Add to Home Screen” to install this card.
+    </div>
+  </div>
+
+  <script>
+    // iOS hint
+    if (/iphone|ipad|ipod/i.test(navigator.userAgent)) {
+      document.getElementById('iosHint').style.display = 'block';
+    }
+
+    // Android PWA install
+    let deferredPrompt;
+    const installBtn = document.getElementById('installBtn');
+    window.addEventListener('beforeinstallprompt', (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      installBtn.style.display = 'inline-block';
+    });
+    installBtn.addEventListener('click', async () => {
+      deferredPrompt.prompt();
+      deferredPrompt = null;
+      installBtn.style.display = 'none';
+    });
+
+    // Inline service worker for PWA
+    if ('serviceWorker' in navigator) {
+      const swCode = "self.addEventListener('install',e=>self.skipWaiting());";
+      const blob = new Blob([swCode], {type:'application/javascript'});
+      const swUrl = URL.createObjectURL(blob);
+      navigator.serviceWorker.register(swUrl);
+    }
+  </script>
+</body>
+</html>
